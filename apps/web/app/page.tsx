@@ -14,10 +14,12 @@ export default function LandingPage() {
   ];
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-10 px-6 py-12 pt-safe-top pb-safe-bottom">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-10 pt-[calc(3rem+var(--spacing-safe-top))] pr-[calc(1.5rem+var(--spacing-safe-right))] pb-[calc(3rem+var(--spacing-safe-bottom))] pl-[calc(1.5rem+var(--spacing-safe-left))] sm:max-w-lg sm:gap-12">
       <div className="flex flex-col gap-4">
-        <p className="font-display text-4xl tracking-tight text-brand-700">{t("app.name")}</p>
-        <h1 className="text-2xl font-medium text-ink">{t("landing.tagline")}</h1>
+        <p className="font-display text-4xl tracking-tight text-brand-700 sm:text-5xl">
+          {t("app.name")}
+        </p>
+        <h1 className="text-2xl font-medium text-ink sm:text-3xl">{t("landing.tagline")}</h1>
         <p className="text-base text-ink-muted">{t("landing.intro")}</p>
       </div>
 

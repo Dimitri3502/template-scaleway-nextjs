@@ -36,7 +36,8 @@ export const viewport: Viewport = {
   themeColor: "#157c72",
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
+  // Pas de `maximumScale` : bloquer le zoom est un défaut d'accessibilité (WCAG 1.4.4). Les
+  // contrôles sont en `text-base`, iOS ne zoome donc pas tout seul à la mise au point.
   viewportFit: "cover",
 };
 

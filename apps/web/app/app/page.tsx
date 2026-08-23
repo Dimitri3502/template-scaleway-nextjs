@@ -15,10 +15,10 @@ export default async function NotesPage() {
   const notes = await listNotes(user.id);
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-surface">
+    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-surface pr-safe-right pl-safe-left md:max-w-2xl">
       <AppHeader title={t("notes.title")} />
 
-      <main className="flex flex-1 flex-col gap-6 px-4 py-6 pb-safe-bottom">
+      <main className="flex flex-1 flex-col gap-6 px-4 pt-6 pb-[calc(1.5rem+var(--spacing-safe-bottom))] sm:px-6">
         <NoteForm />
 
         {notes.length === 0 ? (

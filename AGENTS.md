@@ -71,6 +71,13 @@ Une migration se **génère** (`pnpm db:generate`) ; une migration appliquée ne
    aucun libellé utilisateur hors du dictionnaire i18n.
 6. **Les variables `NEXT_PUBLIC_*` sont inlinées au build**, pas lues à l'exécution : elles
    passent en build args Docker, jamais en variables d'environnement du conteneur.
+7. **L'interface est responsive, mobile compris.** Elle se dessine d'abord à 360 px, puis
+   s'élargit par points de rupture (`sm:`, `md:`) — jamais l'inverse. Aucune largeur fixe : on
+   borne par `max-w-*` et le conteneur respire. Les encoches se respectent sur les quatre côtés,
+   et leurs paddings **s'ajoutent** au padding de base (`pt-[calc(0.75rem+var(--spacing-safe-top))]`)
+   au lieu de le remplacer — `pt-safe-top` seul écrase `py-*` et laisse le contenu collé au bord
+   sur tout appareil sans encoche. Le zoom utilisateur ne se bloque jamais, et les cibles
+   tactiles principales font 44 px (`h-11`).
 
 ## i18n
 
@@ -83,7 +90,7 @@ un composant client. **`t` ne transite jamais en props** — chaque composant l'
 - Code applicatif en anglais ; documentation, commits et libellés utilisateur en français.
 - Un composant par fichier, une seule responsabilité. ~100 lignes par fichier, ~30 par fonction.
 - Pas de `any`, `import type` imposé par ESLint, `eqeqeq`, `no-console` sauf `warn`/`error`.
-- Early return plutôt que branches imbriquées ; on factorise à la 3ᵉ répétition, pas avant.
+- Early return plutôt que branches imbriquées ; on factorise à la 2ᵉ répétition, pas avant.
 - Commentaires rares, en français, réservés au **pourquoi** d'une décision non évidente.
 
 Après chaque étape : `pnpm lint` et `pnpm typecheck` doivent passer.
