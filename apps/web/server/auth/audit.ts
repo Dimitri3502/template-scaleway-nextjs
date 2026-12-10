@@ -1,15 +1,16 @@
 import "server-only";
 
 /** Colonnes d'audit renseignées à l'écriture. */
-export function auditInsert(clerkUserId: string) {
-  return { createdBy: clerkUserId, updatedBy: clerkUserId };
+export function auditInsert(userId: string) {
+  return { createdBy: userId, updatedBy: userId };
 }
 
-export function auditUpdate(clerkUserId: string) {
-  return { updatedAt: new Date(), updatedBy: clerkUserId };
+export function auditUpdate(userId: string) {
+  return { updatedAt: new Date(), updatedBy: userId };
 }
 
 export type AuditEvent =
+  | "user.signed_up"
   | "user.signed_in"
   | "note.created"
   | "note.deleted"

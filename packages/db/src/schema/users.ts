@@ -1,17 +1,18 @@
-import { pgTable, text, uuid } from "drizzle-orm/pg-core";
+import { boolean, pgTable, text, uuid } from "drizzle-orm/pg-core";
 
 import { auditColumns } from "./columns";
 
 /**
- * Miroir applicatif du compte Clerk. Clerk reste la source de vérité de l'identité ;
- * cette table n'existe que pour porter les clés étrangères et les données propres au produit.
+ * Compte Better Auth, source de vérité de l'identité. Pas de mot de passe : on ne s'y
+ * connecte que par clé d'accès (`passkeys`). `email` est exigé et unique par Better Auth ;
+ * faute d'adresse réelle, il porte une valeur synthétique en `.invalid`, jamais affichée.
  */
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
-  clerkUserId: text("clerk_user_id").notNull().unique(),
-  email: text("email").notNull(),
-  firstName: text("first_name"),
-  lastName: text("last_name"),
+  name: text("name").notNull().default(""),
+  email: text("email").notNull().unique(),
+  emailVerified: boolean("email_verified").notNull().default(false),
+  image: text("image"),
   ...auditColumns(),
 });
 

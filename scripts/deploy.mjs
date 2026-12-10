@@ -106,7 +106,6 @@ function stackOutput(name, { secret = false } = {}) {
 }
 
 const registryEndpoint = stackOutput("registryEndpoint");
-const publishableKey = stackOutput("clerkPublishableKey");
 const tag =
   process.env.IMAGE_TAG ?? capture("git", ["rev-parse", "--short", "HEAD"], { cwd: ROOT });
 const image = `${registryEndpoint}/web:${tag}`;
@@ -134,8 +133,6 @@ run(
     "linux/amd64",
     // NEXT_PUBLIC_* : inlinées au build, elles n'ont aucun effet en variable de conteneur.
     "--build-arg",
-    `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=${publishableKey}`,
-    "--build-arg",
     `NEXT_PUBLIC_APP_VERSION=${tag}`,
     "-t",
     image,
@@ -162,5 +159,20 @@ if (MIGRATE) {
 
 run("pulumi", ["config", "set", "imageTag", tag, "--stack", STACK], { cwd: INFRA, env });
 run("pulumi", ["up", "--stack", STACK, "--yes"], { cwd: INFRA, env });
+
+/**
+ * Sans domaine custom, Better Auth a besoin de l'endpoint Scaleway comme URL publique, que le
+ * conteneur ne connaît qu'une fois créé : au premier déploiement, on la recopie puis on
+ * repasse. Les fois suivantes, elle est déjà là et rien ne bouge.
+ */
+const containerUrl = stackOutput("containerUrl");
+if (!stackConfig("appHostname") && stackConfig("containerUrl") !== containerUrl) {
+  console.log("\n→ URL publique de l'authentification\n");
+  run("pulumi", ["config", "set", "containerUrl", containerUrl, "--stack", STACK], {
+    cwd: INFRA,
+    env,
+  });
+  run("pulumi", ["up", "--stack", STACK, "--yes"], { cwd: INFRA, env });
+}
 
 console.log(`\n✓ Déployé : ${stackOutput("appUrl")}\n`);

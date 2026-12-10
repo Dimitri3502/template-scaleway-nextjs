@@ -1,4 +1,4 @@
-# Template — Next.js · Turborepo · Clerk · Pulumi · Scaleway
+# Template — Next.js · Turborepo · Better Auth · Pulumi · Scaleway
 
 Socle de départ pour un nouveau produit : authentification, base de données, stockage de fichiers
 et déploiement sont déjà câblés. Il reste à écrire le métier.
@@ -7,8 +7,7 @@ et déploiement sont déjà câblés. Il reste à écrire le métier.
 
 ```bash
 # 1. « Use this template » sur GitHub, puis :
-pnpm run setup mon-projet # renomme tout, crée apps/web/.env, puis s'efface
-# 2. Renseigner les clés Clerk dans apps/web/.env
+pnpm run setup mon-projet # renomme tout, crée apps/web/.env avec son secret, puis s'efface
 pnpm install
 pnpm infra:up             # PostgreSQL 17 + MinIO (bucket privé versionné)
 pnpm db:migrate
@@ -16,8 +15,7 @@ pnpm db:seed
 pnpm dev                  # http://localhost:3000
 ```
 
-Prérequis : Node 24 (`.nvmrc`), pnpm 12 (`corepack enable`), Docker, un compte
-[Clerk](https://dashboard.clerk.com). Pour déployer : un compte
+Prérequis : Node 24 (`.nvmrc`), pnpm 12 (`corepack enable`), Docker. Pour déployer : un compte
 [Scaleway](https://console.scaleway.com) et la CLI [Pulumi](https://www.pulumi.com/docs/install/).
 
 ## Ce qu'il y a dedans
@@ -27,7 +25,7 @@ Prérequis : Node 24 (`.nvmrc`), pnpm 12 (`corepack enable`), Docker, un compte
 | Monorepo | Turborepo, pnpm workspaces, TypeScript 7 en ESM partout |
 | Application | Next.js 16 App Router, React 19, Server Components et Server Actions |
 | Style | Tailwind CSS v4, design system maison dans `packages/ui` |
-| Authentification | Clerk, middleware de protection des routes |
+| Authentification | Better Auth, connexion par clé d'accès uniquement, sans mot de passe |
 | Données | PostgreSQL 17, Drizzle ORM, migrations versionnées |
 | Fichiers | S3 (MinIO en local, Scaleway Object Storage en ligne), bucket privé, URL signées |
 | PWA | Manifeste, service worker versionné, mise à jour différée |

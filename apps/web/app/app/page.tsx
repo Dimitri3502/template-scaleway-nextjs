@@ -5,13 +5,13 @@ import { AppHeader } from "../../components/layout/app-header";
 import { NoteForm } from "../../components/notes/note-form";
 import { NoteListItem } from "../../components/notes/note-list-item";
 import { getTranslations } from "../../i18n";
-import { requireUser } from "../../server/auth/access-context";
+import { requirePageUser } from "../../server/auth/access-context";
 import { listNotes } from "../../server/services/notes";
 
 /** Page RSC : elle appelle un service, jamais la base directement. */
 export default async function NotesPage() {
   const t = getTranslations();
-  const user = await requireUser();
+  const user = await requirePageUser();
   const notes = await listNotes(user.id);
 
   return (

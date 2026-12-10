@@ -3,8 +3,6 @@
 #   cd infra
 #   pulumi stack init prod
 #   pulumi config set scaleway:profile mon-profil
-#   pulumi config set clerkPublishableKey pk_live_xxx
-#   pulumi config set --secret clerkSecretKey sk_live_xxx
 #   pulumi config set adminCidr "$(curl -4 -s https://ifconfig.me)/32"
 #   pulumi config set --secret cloudflare:apiToken cf_xxx   # seulement avec un domaine custom
 #
@@ -20,14 +18,15 @@ config:
   acme:dbNodeType: DB-DEV-S
   acme:minScale: "1"
   acme:maxScale: "3"
-  acme:clerkPublishableKey: pk_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxx
   # Bloc autorisé sur l'endpoint public de PostgreSQL. Exigé par `pnpm deploy`, qui applique
   # les migrations depuis votre poste.
   # acme:adminCidr: 203.0.113.4/32
-  # acme:clerkSecretKey: (chiffré par `pulumi config set --secret`)
   # acme:imageTag: (écrit automatiquement par `pnpm deploy`)
+  # acme:containerUrl: (écrit par `pnpm deploy` tant qu'aucun appHostname n'est défini)
 
-  # --- Nom de domaine (optionnel) — voir docs/DEPLOY.md, section « Nom de domaine » ---------
+  # --- Nom de domaine (optionnel), voir docs/DEPLOY.md, section « Nom de domaine » ---------
+  # À fixer avant les premières inscriptions : les clés d'accès sont liées au nom d'hôte, et
+  # celles créées sur l'endpoint Scaleway ne fonctionneront plus sous le domaine.
   # Sans `appHostname` ni `cloudflareZoneId`, aucun enregistrement n'est créé et le provider
   # Cloudflare n'est pas sollicité : son jeton devient inutile.
   # acme:appHostname: app.mondomaine.fr
@@ -35,23 +34,3 @@ config:
   # acme:dnsTtl: "300"
   # Proxy Cloudflare : il fait échouer la validation du certificat par Scaleway. Laissez false.
   # acme:cloudflareProxied: "false"
-  #
-  # Les cinq CNAME du domaine custom Clerk, recopiés depuis le dashboard Clerk → Domains.
-  # `key` nomme la ressource Pulumi ; `host` et `target` sont des noms complets ; la partie
-  # `xxxxxxxxxxxx` est propre à votre instance Clerk.
-  # acme:clerkDnsRecords:
-  #   - key: accounts
-  #     host: accounts.mondomaine.fr
-  #     target: accounts.clerk.services
-  #   - key: clerk
-  #     host: clerk.mondomaine.fr
-  #     target: frontend-api.clerk.services
-  #   - key: clk-domainkey
-  #     host: clk._domainkey.mondomaine.fr
-  #     target: dkim1.xxxxxxxxxxxx.clerk.services
-  #   - key: clk2-domainkey
-  #     host: clk2._domainkey.mondomaine.fr
-  #     target: dkim2.xxxxxxxxxxxx.clerk.services
-  #   - key: clkmail
-  #     host: clkmail.mondomaine.fr
-  #     target: mail.xxxxxxxxxxxx.clerk.services

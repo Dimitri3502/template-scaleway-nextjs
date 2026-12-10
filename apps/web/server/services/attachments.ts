@@ -71,7 +71,6 @@ export async function prepareUpload(input: {
 /** Deuxième temps : la clé annoncée est recalculée et comparée avant d'être persistée. */
 export async function confirmUpload(input: {
   ownerId: string;
-  clerkUserId: string;
   noteId: string;
   attachmentId: string;
   objectKey: string;
@@ -105,7 +104,7 @@ export async function confirmUpload(input: {
       originalFilename: input.originalFilename,
       mimeType: input.mimeType,
       size: input.size,
-      ...auditInsert(input.clerkUserId),
+      ...auditInsert(input.ownerId),
     });
 
   recordAuditEvent("attachment.uploaded", {

@@ -2,7 +2,8 @@
 // Renomme le template puis s'efface. Usage : pnpm run setup <nom-du-projet>
 // `run` est obligatoire : `pnpm setup` est une commande native de pnpm, qui masque ce script.
 
-import { copyFileSync, existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -51,10 +52,7 @@ const upper = name.toUpperCase().replaceAll("-", "_");
  */
 function rename(content, path) {
   if (path.endsWith("pnpm-lock.yaml")) return content.replaceAll("@acme/", `@${name}/`);
-  return content
-    .replaceAll("acme", name)
-    .replaceAll("Acme", capitalized)
-    .replaceAll("ACME", upper);
+  return content.replaceAll("acme", name).replaceAll("Acme", capitalized).replaceAll("ACME", upper);
 }
 
 let changed = 0;
@@ -71,23 +69,29 @@ for (const path of walk(ROOT)) {
 
 const envExample = join(ROOT, "apps/web/.env.example");
 const envFile = join(ROOT, "apps/web/.env");
-if (!existsSync(envFile)) copyFileSync(envExample, envFile);
+if (!existsSync(envFile)) {
+  const secret = randomBytes(32).toString("base64");
+  const env = readFileSync(envExample, "utf8").replace(
+    /^BETTER_AUTH_SECRET=.*$/m,
+    `BETTER_AUTH_SECRET=${secret}`,
+  );
+  writeFileSync(envFile, env);
+}
 
 const pulumiExample = join(ROOT, "infra/Pulumi.prod.yaml.example");
 const pulumiConfig = join(ROOT, "infra/Pulumi.prod.yaml");
-if (!existsSync(pulumiConfig)) copyFileSync(pulumiExample, pulumiConfig);
+if (!existsSync(pulumiConfig)) writeFileSync(pulumiConfig, readFileSync(pulumiExample));
 
 console.log(
   [
     `Projet renommé en « ${name} » (${changed} fichiers modifiés).`,
     "",
-    "apps/web/.env et infra/Pulumi.prod.yaml ont été créés.",
+    "apps/web/.env (avec un secret Better Auth généré) et infra/Pulumi.prod.yaml ont été créés.",
     "",
     "Étapes suivantes :",
-    "  1. Renseignez les clés Clerk dans apps/web/.env",
-    "  2. pnpm install",
-    "  3. pnpm infra:up && pnpm db:migrate && pnpm db:seed",
-    "  4. pnpm dev",
+    "  1. pnpm install",
+    "  2. pnpm infra:up && pnpm db:migrate && pnpm db:seed",
+    "  3. pnpm dev",
     "",
     "Déploiement : docs/DEPLOY.md",
   ].join("\n"),

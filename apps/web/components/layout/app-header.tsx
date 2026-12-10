@@ -1,6 +1,5 @@
-import { UserButton } from "@clerk/nextjs";
-
 import { getTranslations } from "../../i18n";
+import { SignOutButton } from "../auth/sign-out-button";
 
 export function AppHeader({ title }: { title: string }) {
   const t = getTranslations();
@@ -11,7 +10,7 @@ export function AppHeader({ title }: { title: string }) {
         <p className="font-display text-lg text-brand-700">{t("app.name")}</p>
         <h1 className="truncate text-sm text-ink-muted">{title}</h1>
       </div>
-      <UserButton />
+      <SignOutButton />
     </header>
   );
 }

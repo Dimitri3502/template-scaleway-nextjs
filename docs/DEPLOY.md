@@ -34,14 +34,11 @@ pulumi stack init prod
 # Lie le stack à une organisation. Obligatoire : pnpm deploy s'arrête sans cette clé.
 pulumi config set scaleway:profile mon-profil
 
-pulumi config set clerkPublishableKey pk_live_xxxxxxxx
-pulumi config set --secret clerkSecretKey sk_live_xxxxxxxx
-
 # Autorise votre poste à joindre l'endpoint public de PostgreSQL (migrations, db:studio).
 # Obligatoire : pnpm deploy applique les migrations depuis ce poste.
 pulumi config set adminCidr "$(curl -4 -s https://ifconfig.me)/32"
 
-# Facultatif — domaine custom et DNS, voir section 8.
+# Facultatif — domaine custom et DNS, voir section 9.
 pulumi config set appHostname app.mondomaine.fr
 pulumi config set cloudflareZoneId 0123456789abcdef0123456789abcdef
 pulumi config set --secret cloudflare:apiToken cf_xxxxxxxx
@@ -71,6 +68,10 @@ pnpm deploy
 `pnpm deploy` enchaîne : `docker login` sur le registre → `docker buildx build --push` avec les
 build args → `pnpm db:migrate` → `pulumi config set imageTag <sha>` → `pulumi up`. Le conteneur
 est créé à ce moment-là, et `pulumi stack output appUrl` donne l'URL.
+
+Sans domaine custom, ce premier déploiement fait un second `pulumi up` : Better Auth doit
+connaître l'URL publique (`BETTER_AUTH_URL`), et le conteneur n'apprend son endpoint Scaleway
+qu'une fois créé. `pnpm deploy` le recopie dans `containerUrl`, puis repasse.
 
 Le build passe par un builder `docker-container` dédié (`deploy-scaleway`), créé au premier
 déploiement : l'image part au registre depuis BuildKit, le magasin d'images local n'est jamais
@@ -106,7 +107,7 @@ un **Serverless Job** dédié, déclenché avant la mise à jour du conteneur.
 
 Next.js **inline** les variables `NEXT_PUBLIC_*` dans le bundle **au moment du build**. Les
 déclarer comme variables d'environnement du conteneur Scaleway n'a donc aucun effet : le build
-passe, l'application se déploie, et Clerk échoue côté navigateur avec une clé absente.
+passe, l'application se déploie, et le navigateur ne voit jamais la valeur.
 
 Dans ce template elles sont des `ARG` du `Dockerfile`, passés par `scripts/deploy.mjs` depuis la
 configuration Pulumi. Si vous ajoutez une variable publique, ajoutez-la aux trois endroits :
@@ -116,12 +117,19 @@ configuration Pulumi. Si vous ajoutez une variable publique, ajoutez-la aux troi
 Les secrets, eux, sont bien des variables d'exécution : ils arrivent par
 `secretEnvironmentVariables` dans `infra/src/app.ts`.
 
-Corollaire pour Clerk : **la clé publiable encode l'URL de la Frontend API**. Passer l'instance
-sur un domaine custom la change. Il faut alors `pulumi config set clerkPublishableKey pk_live_…`
-**puis un `pnpm deploy` complet** — un `pulumi up` seul laisserait l'ancienne clé inlinée dans
-l'image.
+## 6. Authentification
 
-## 6. Ce que Pulumi crée
+Better Auth tourne dans l'application, sur la base PostgreSQL : aucun service tiers, aucune clé
+à fournir. `BETTER_AUTH_SECRET`, qui signe les cookies de session, est tiré au hasard par Pulumi
+(`random.RandomPassword`) et injecté comme secret.
+
+On ne se connecte que par **clé d'accès** (passkey). Une clé est liée au nom d'hôte de
+`BETTER_AUTH_URL` : le domaine custom s'il est défini, sinon l'endpoint Scaleway. **Fixez le
+domaine avant les premières inscriptions** : les clés créées sur l'endpoint Scaleway ne
+fonctionneront plus une fois l'application passée sous `app.mondomaine.fr`, et il n'existe
+aucun autre moyen de se connecter pour en créer de nouvelles.
+
+## 7. Ce que Pulumi crée
 
 | Ressource | Fichier | Remarque |
 | --- | --- | --- |
@@ -133,13 +141,13 @@ l'image.
 | Application IAM + clé API | `src/storage.ts` | Portée limitée aux objets du projet |
 | Namespace de registre | `src/registry.ts` | Privé |
 | Namespace + conteneur | `src/app.ts` | `minScale: 1`, `maxScale: 3`, port 8080 |
+| Secret Better Auth | `src/app.ts` | Tiré au hasard, le changer déconnecte tout le monde |
 | CNAME + domaine du conteneur | `src/dns.ts` | Seulement si `appHostname` et `cloudflareZoneId` sont définis |
-| CNAME du domaine Clerk | `src/dns.ts` | Jamais proxifiés, pilotés par `clerkDnsRecords` |
 
 Sorties utiles : `appUrl`, `containerUrl`, `registryEndpoint`, `bucketName`, `databaseUrl`
 (secrète). `appUrl` renvoie le domaine custom dès qu'il est câblé, sinon l'endpoint Scaleway.
 
-## 7. Coût indicatif
+## 8. Coût indicatif
 
 Avec les valeurs par défaut, comptez de l'ordre de **20 à 30 € par mois** : l'essentiel vient de
 l'instance PostgreSQL `DB-DEV-S` et de `minScale: 1` sur le conteneur. Deux leviers :
@@ -151,7 +159,7 @@ l'instance PostgreSQL `DB-DEV-S` et de `minScale: 1` sur le conteneur. Deux levi
 Vérifiez les tarifs à jour sur [scaleway.com/fr/tarifs](https://www.scaleway.com/fr/tarifs/) :
 cet ordre de grandeur n'engage rien.
 
-## 8. Nom de domaine
+## 9. Nom de domaine
 
 `infra/src/dns.ts` s'en charge, à condition que la zone soit chez **Cloudflare**. Le module est
 inerte tant que `appHostname` et `cloudflareZoneId` ne sont pas configurés : un projet qui n'en
@@ -163,8 +171,6 @@ veut pas n'a rien à faire, et aucun jeton Cloudflare à fournir.
 2. Un `scaleway.containers.Domain`, qui attache le nom au conteneur et déclenche l'émission du
    certificat. `dependsOn` garantit l'ordre : Scaleway valide par un challenge HTTP-01 et le
    CNAME doit résoudre avant.
-3. Les CNAME du domaine custom Clerk, indépendants du conteneur — ils peuvent donc être posés
-   dès le premier `pulumi up`, avant même qu'une image existe.
 
 ### Configuration
 
@@ -174,10 +180,8 @@ L'identifiant de zone se lit dans l'onglet *Overview* du domaine. Il passe par
 `pulumi config set --secret cloudflare:apiToken`, jamais par une variable d'environnement — le
 stack porte son identité, comme pour `scaleway:profile`.
 
-Les cinq CNAME Clerk se recopient du dashboard Clerk → *Domains* dans `clerkDnsRecords` (voir
-`Pulumi.prod.yaml.example`). `host` et `target` sont des **noms complets** : le provider
-Cloudflare v6 ne prend plus de nom relatif à la zone. Ils restent en résolution directe — Clerk
-exige des enregistrements « DNS only », le proxy Cloudflare fait échouer sa vérification.
+`appHostname` devient aussi l'URL de Better Auth, donc l'identifiant des clés d'accès (voir
+section 6).
 
 ### Si le domaine reste en erreur
 
@@ -192,7 +196,7 @@ relancer `pulumi up`. Les causes habituelles :
 `appHostname` doit être un sous-domaine : l'apex demanderait le CNAME flattening de Cloudflare,
 hors périmètre de ce socle.
 
-## 9. Détruire
+## 10. Détruire
 
 ```bash
 cd infra && pulumi destroy --stack prod

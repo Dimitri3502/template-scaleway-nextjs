@@ -1,35 +1,42 @@
 import "server-only";
 
 import { UnauthenticatedError } from "@acme/shared";
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
-import type { AppUser } from "../services/users";
-import { findUserByClerkId, syncUser } from "../services/users";
-import { recordAuditEvent } from "./audit";
+import { routes } from "../../routes";
+import { getAuth } from "./better-auth";
+
+export interface AppUser {
+  readonly id: string;
+  readonly name: string;
+}
 
 /**
- * Contexte d'accès de la requête : le compte Clerk authentifié, synchronisé avec la base.
- * L'appel à Clerk pour les informations de profil n'a lieu qu'à la première connexion.
- *
- * Tout service métier reçoit `user.id` et l'utilise comme prédicat d'appartenance.
+ * La session Better Auth, vérifiée en base. Le proxy ne regarde que la présence du cookie :
+ * c'est ici que l'identité est réellement établie.
  */
+async function currentUser(): Promise<AppUser | null> {
+  // `headers()` d'abord : il rend la page dynamique avant que la base ne soit sollicitée,
+  // sans quoi `next build` tente un prérendu et réclame `DATABASE_URL`.
+  const requestHeaders = await headers();
+  const session = await getAuth().api.getSession({ headers: requestHeaders });
+  return session ? { id: session.user.id, name: session.user.name } : null;
+}
+
+/** Contexte d'accès : tout service métier reçoit `user.id` comme prédicat d'appartenance. */
 export async function requireUser(): Promise<AppUser> {
-  const { userId } = await auth();
-  if (!userId) throw new UnauthenticatedError();
+  const user = await currentUser();
+  if (!user) throw new UnauthenticatedError();
+  return user;
+}
 
-  const known = await findUserByClerkId(userId);
-  if (known) return known;
-
-  const clerkUser = await currentUser();
-  if (!clerkUser) throw new UnauthenticatedError();
-
-  const user = await syncUser({
-    clerkUserId: userId,
-    email: clerkUser.primaryEmailAddress?.emailAddress ?? `${userId}@clerk.local`,
-    firstName: clerkUser.firstName,
-    lastName: clerkUser.lastName,
-  });
-
-  recordAuditEvent("user.signed_in", { userId: user.id });
+/**
+ * Variante des pages : une session expirée ou révoquée renvoie vers la connexion au lieu
+ * d'afficher une erreur. Le cookie, encore présent, a laissé passer le proxy.
+ */
+export async function requirePageUser(): Promise<AppUser> {
+  const user = await currentUser();
+  if (!user) redirect(routes.signIn);
   return user;
 }

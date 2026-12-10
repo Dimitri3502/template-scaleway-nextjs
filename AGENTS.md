@@ -3,8 +3,8 @@
 ## Stack
 
 Turborepo · pnpm 12 · Node 24 · TypeScript 7 (ESM partout) · Next.js 16 App Router · React 19 ·
-Tailwind CSS v4 · Base UI · Clerk · Drizzle ORM sur PostgreSQL 17 · S3 (`@aws-sdk/client-s3`) ·
-Pulumi sur Scaleway.
+Tailwind CSS v4 · Base UI · Better Auth (clés d'accès) · Drizzle ORM sur PostgreSQL 17 ·
+S3 (`@aws-sdk/client-s3`) · Pulumi sur Scaleway.
 
 Pas de bibliothèque de validation de schéma (pas de Zod) : la validation des `FormData` est écrite
 à la main. Pas de state manager, pas de client HTTP : Server Components et Server Actions suffisent.
@@ -22,7 +22,7 @@ apps/web/
   lib/                 helpers client purs
   i18n.ts, messages/   dictionnaire à clés typées
   routes.ts            toutes les URL
-  proxy.ts             middleware Clerk
+  proxy.ts             filtre optimiste sur le cookie de session
 packages/shared|db|ui|storage|config/
 infra/                 Pulumi
 ```

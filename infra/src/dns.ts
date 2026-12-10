@@ -7,13 +7,12 @@ import { settings } from "./config.ts";
 /**
  * DNS Cloudflare, entièrement optionnel : sans `appHostname` ni `cloudflareZoneId`, rien
  * n'est créé et le provider n'est même pas instancié — le stack n'a alors aucun jeton
- * Cloudflare à porter. Trois blocs :
+ * Cloudflare à porter. Deux blocs :
  *  1. le CNAME de l'application vers l'endpoint du conteneur ;
  *  2. le binding Scaleway, qui attache le nom d'hôte au conteneur et fait émettre le
- *     certificat — il exige que le CNAME résolve déjà, d'où le `dependsOn` ;
- *  3. les CNAME du domaine custom Clerk, qui ne dépendent ni du conteneur ni de `appHostname`.
+ *     certificat ; il exige que le CNAME résolve déjà, d'où le `dependsOn`.
  *
- * Les deux premiers disparaissent si `imageTag` est retiré de la configuration : sans image,
+ * Les deux disparaissent si `imageTag` est retiré de la configuration : sans image,
  * pas de conteneur, donc plus rien à faire pointer.
  */
 const zone =
@@ -55,19 +54,3 @@ export const webDomain =
         { dependsOn: [webDnsRecord] },
       )
     : undefined;
-
-/** Jamais proxifiés : Clerk exige des enregistrements « DNS only » pour vérifier le domaine. */
-export const clerkDnsRecords = zone
-  ? settings.clerkDnsRecords.map(
-      (record) =>
-        new cloudflare.DnsRecord(`clerk-${record.key}`, {
-          zoneId: zone.id,
-          name: record.host,
-          type: "CNAME",
-          content: record.target,
-          ttl: settings.dnsTtl,
-          proxied: false,
-          comment: "Managed by Pulumi (Clerk)",
-        }),
-    )
-  : [];

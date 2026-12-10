@@ -6,6 +6,8 @@ export const routes = {
   app: "/app",
   note: (noteId: string) => `/app/notes/${noteId}`,
   api: {
+    root: "/api",
+    auth: "/api/auth",
     attachmentAccess: (attachmentId: string) => `/api/attachments/${attachmentId}/access`,
     attachmentUploadUrl: "/api/attachments/upload-url",
   },

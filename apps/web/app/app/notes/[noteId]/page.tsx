@@ -6,7 +6,7 @@ import { AttachmentList } from "../../../../components/notes/attachment-list";
 import { AttachmentPicker } from "../../../../components/notes/attachment-picker";
 import { DeleteNoteButton } from "../../../../components/notes/delete-note-button";
 import { getTranslations } from "../../../../i18n";
-import { requireUser } from "../../../../server/auth/access-context";
+import { requirePageUser } from "../../../../server/auth/access-context";
 import { getNote } from "../../../../server/services/notes";
 
 export default async function NoteDetailPage({
@@ -16,7 +16,7 @@ export default async function NoteDetailPage({
 }) {
   const t = getTranslations();
   const { noteId } = await params;
-  const user = await requireUser();
+  const user = await requirePageUser();
 
   const note = await getNote(user.id, noteId).catch(() => null);
   if (!note) notFound();

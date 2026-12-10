@@ -1,4 +1,5 @@
 import * as pulumi from "@pulumi/pulumi";
+import * as random from "@pulumi/random";
 import * as scaleway from "@pulumiverse/scaleway";
 
 import { resourceName, settings } from "./config.ts";
@@ -9,6 +10,16 @@ import { bucket, storageAccessKeyId, storageEndpoint, storageSecretAccessKey } f
 
 /** `memoryLimitBytes` attend des octets ; la configuration, elle, reste exprimée en Mo. */
 const MEGABYTE = 1024 * 1024;
+
+/** Signe les cookies de session Better Auth. Le changer déconnecte tout le monde. */
+const authSecret = new random.RandomPassword("auth-secret", { length: 48, special: false });
+
+/**
+ * URL publique, dont le nom d'hôte est l'identifiant des clés d'accès (rpID) : le domaine
+ * custom s'il existe, sinon l'endpoint Scaleway. Passer de l'un à l'autre rend inutilisables
+ * les clés déjà créées.
+ */
+const authUrl = settings.appHostname ? `https://${settings.appHostname}` : settings.containerUrl;
 
 export const namespace = new scaleway.containers.Namespace("app-namespace", {
   name: resourceName("app"),
@@ -45,13 +56,15 @@ export const container = settings.imageTag
         S3_BUCKET: bucket.name,
         // Scaleway Object Storage utilise des URL virtual-hosted, pas de path-style.
         S3_FORCE_PATH_STYLE: "false",
+        // Absente au premier déploiement sans domaine : `pnpm deploy` la renseigne aussitôt.
+        ...(authUrl ? { BETTER_AUTH_URL: authUrl } : {}),
       },
       // Injectées chiffrées et jamais réaffichées par la console.
       // Note : les NEXT_PUBLIC_* n'apparaissent pas ici — elles sont inlinées au build
       // de l'image (build args du Dockerfile), les mettre ici n'aurait aucun effet.
       secretEnvironmentVariables: {
         DATABASE_URL: privateDatabaseUrl,
-        CLERK_SECRET_KEY: settings.clerkSecretKey,
+        BETTER_AUTH_SECRET: authSecret.result,
         S3_ACCESS_KEY_ID: storageAccessKeyId,
         S3_SECRET_ACCESS_KEY: storageSecretAccessKey,
       },

@@ -28,7 +28,7 @@ export async function createNoteAction(
     const title = requiredString(formData, "title", NOTE_TITLE_MAX_LENGTH);
     const body = optionalString(formData, "body", NOTE_BODY_MAX_LENGTH);
 
-    await createNote({ ownerId: user.id, clerkUserId: user.clerkUserId, title, body });
+    await createNote({ ownerId: user.id, title, body });
 
     revalidatePath(routes.app);
     return successState(t("notes.created"));
@@ -69,7 +69,6 @@ export async function confirmAttachmentAction(
 
     await confirmUpload({
       ownerId: user.id,
-      clerkUserId: user.clerkUserId,
       noteId,
       attachmentId,
       objectKey,

@@ -1,5 +1,3 @@
-import { ClerkProvider } from "@clerk/nextjs";
-import { frFR } from "@clerk/localizations";
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import type { ReactNode } from "react";
@@ -43,13 +41,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <ClerkProvider localization={frFR}>
-      <html lang="fr" className={`${sans.variable} ${display.variable}`}>
-        <body className="min-h-dvh">
-          {children}
-          <PwaUpdateManager />
-        </body>
-      </html>
-    </ClerkProvider>
+    <html lang="fr" className={`${sans.variable} ${display.variable}`}>
+      <body className="min-h-dvh">
+        {children}
+        <PwaUpdateManager />
+      </body>
+    </html>
   );
 }

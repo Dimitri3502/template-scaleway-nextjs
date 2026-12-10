@@ -6,25 +6,24 @@ import { users } from "./schema/users";
 loadLocalEnv();
 
 /**
- * Jeu de démonstration minimal. L'utilisateur créé ici ne correspond à aucun compte Clerk :
- * il sert à vérifier que les migrations sont appliquées et que les requêtes fonctionnent.
- * L'application, elle, provisionne la ligne `users` à la volée depuis Clerk.
+ * Jeu de démonstration minimal. L'utilisateur créé ici n'a aucune clé d'accès, on ne peut
+ * donc pas s'y connecter : il sert à vérifier que les migrations sont appliquées et que les
+ * requêtes fonctionnent. Les vrais comptes naissent à l'inscription.
  */
-const DEMO_CLERK_USER_ID = "user_demo_seed";
+const DEMO_EMAIL = "demo-seed@users.invalid";
+const SEED_AUTHOR = "seed";
 
 const db = getDb();
 
 const [owner] = await db
   .insert(users)
   .values({
-    clerkUserId: DEMO_CLERK_USER_ID,
-    email: "demo@example.com",
-    firstName: "Utilisateur",
-    lastName: "Démo",
-    createdBy: DEMO_CLERK_USER_ID,
-    updatedBy: DEMO_CLERK_USER_ID,
+    name: "Utilisateur démo",
+    email: DEMO_EMAIL,
+    createdBy: SEED_AUTHOR,
+    updatedBy: SEED_AUTHOR,
   })
-  .onConflictDoNothing({ target: users.clerkUserId })
+  .onConflictDoNothing({ target: users.email })
   .returning();
 
 if (owner) {
@@ -33,15 +32,15 @@ if (owner) {
       ownerId: owner.id,
       title: "Première note",
       body: "Cette note vient du seed. Supprimez-la quand la verticale de démonstration part.",
-      createdBy: DEMO_CLERK_USER_ID,
-      updatedBy: DEMO_CLERK_USER_ID,
+      createdBy: SEED_AUTHOR,
+      updatedBy: SEED_AUTHOR,
     },
     {
       ownerId: owner.id,
       title: "Deuxième note",
       body: "",
-      createdBy: DEMO_CLERK_USER_ID,
-      updatedBy: DEMO_CLERK_USER_ID,
+      createdBy: SEED_AUTHOR,
+      updatedBy: SEED_AUTHOR,
     },
   ]);
   console.warn("Seed applied.");

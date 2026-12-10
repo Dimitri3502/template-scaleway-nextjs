@@ -31,7 +31,7 @@ rm -rf apps/web/app/app/notes \
 | `apps/web/app/app/page.tsx` | à remplacer par votre propre écran |
 | `apps/web/server/auth/audit.ts` | les événements `note.*` et `attachment.*` de `AuditEvent`, les champs `noteId` / `attachmentId` de `AuditContext` |
 | `packages/db/src/schema.ts` | les exports `./schema/notes` et `./schema/attachments` |
-| `packages/db/src/schema/relations.ts` | tout sauf ce qui concerne `users` |
+| `packages/db/src/schema/relations.ts` | tout sauf ce qui concerne `users`, `sessions` et `passkeys` |
 | `packages/db/src/seed.ts` | l'insertion des notes |
 
 Si vous ne gardez aucun envoi de fichier, vous pouvez aussi retirer `packages/storage`, ses

@@ -60,7 +60,6 @@ export async function getNote(ownerId: string, noteId: string): Promise<NoteDeta
 
 export async function createNote(input: {
   ownerId: string;
-  clerkUserId: string;
   title: string;
   body: string;
 }): Promise<string> {
@@ -70,7 +69,7 @@ export async function createNote(input: {
       ownerId: input.ownerId,
       title: input.title,
       body: input.body,
-      ...auditInsert(input.clerkUserId),
+      ...auditInsert(input.ownerId),
     })
     .returning({ id: notes.id });
 
