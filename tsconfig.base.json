@@ -9,7 +9,6 @@
     "resolveJsonModule": true,
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
-    "esModuleInterop": true,
     "skipLibCheck": true,
     "strict": true,
     "noUncheckedIndexedAccess": true,

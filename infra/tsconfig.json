@@ -9,7 +9,9 @@
     // explicite : les imports relatifs portent « .ts », ce que TypeScript n'autorise
     // qu'avec ce drapeau (lui-même conditionné à `noEmit`).
     "allowImportingTsExtensions": true,
-    "esModuleInterop": true,
+    // Node se contente d'effacer les types : enum, namespace et propriétés de paramètre
+    // sont refusés dès la vérification plutôt qu'au déploiement.
+    "erasableSyntaxOnly": true,
     "skipLibCheck": true,
     "strict": true,
     "noUncheckedIndexedAccess": true,

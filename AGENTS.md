@@ -2,7 +2,7 @@
 
 ## Stack
 
-Turborepo · pnpm 11 · Node 24 · TypeScript 6 (ESM partout) · Next.js 16 App Router · React 19 ·
+Turborepo · pnpm 12 · Node 24 · TypeScript 7 (ESM partout) · Next.js 16 App Router · React 19 ·
 Tailwind CSS v4 · Base UI · Clerk · Drizzle ORM sur PostgreSQL 17 · S3 (`@aws-sdk/client-s3`) ·
 Pulumi sur Scaleway.
 

@@ -16,7 +16,7 @@ pnpm db:seed
 pnpm dev                  # http://localhost:3000
 ```
 
-Prérequis : Node 24 (`.nvmrc`), pnpm 11.8 (`corepack enable`), Docker, un compte
+Prérequis : Node 24 (`.nvmrc`), pnpm 12 (`corepack enable`), Docker, un compte
 [Clerk](https://dashboard.clerk.com). Pour déployer : un compte
 [Scaleway](https://console.scaleway.com) et la CLI [Pulumi](https://www.pulumi.com/docs/install/).
 
@@ -24,7 +24,7 @@ Prérequis : Node 24 (`.nvmrc`), pnpm 11.8 (`corepack enable`), Docker, un compt
 
 | | |
 | --- | --- |
-| Monorepo | Turborepo, pnpm workspaces, TypeScript 6 en ESM partout |
+| Monorepo | Turborepo, pnpm workspaces, TypeScript 7 en ESM partout |
 | Application | Next.js 16 App Router, React 19, Server Components et Server Actions |
 | Style | Tailwind CSS v4, design system maison dans `packages/ui` |
 | Authentification | Clerk, middleware de protection des routes |
